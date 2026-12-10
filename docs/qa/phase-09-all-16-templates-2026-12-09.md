@@ -4,7 +4,7 @@ Date: 2026-12-09
 Branch: `arena/50a31db7-studioflow` (branched from `main` @ `36a0b10982bf9865b25b6865c997d96b4d38392a`)  
 Scope: repository `/home/user/studioflow` — the NEXORA Salon OS marketing site and booking product.
 
-**No Vercel deploy/redeploy, Edge Function deploy, database migration, push to `main`, live payment, notification or customer contact was performed.** All verification ran locally in the workspace against the existing lockfile.
+**No Vercel deploy/redeploy, Edge Function deploy, database migration, push to `main`, live payment, notification or customer contact was performed.** All verification ran locally in the workspace against the existing lockfile. Two commits carry this work: `310ef00` (fixes + page) and `66c23a7` (audit fix: `ws` high-severity DoS + two moderate advisories, in-range bumps, gate re-run green).
 
 ## What this pass fixed
 
@@ -65,7 +65,9 @@ Plus a public, evidence-backed report page: **`/quality-report`**, listing each 
 | `node scripts/verify-ziya-hair-studio.mjs` / `verify-vogue-noir-template.mjs` / `verify-template15-interactions.mjs` | 0 | the three previously-expired suites, now derived dates |
 | `node scripts/verify-security-policy.mjs` | 0 | rewrites/CSP including `/quality-report` |
 | `node scripts/verify-vite-no-hmr.mjs` / `verify-vite-preview.mjs` | 0 | dev-server preview behaviour preserved |
-| `npm audit --audit-level=high` | 0 | no high/critical vulnerabilities |
+| `npm audit --audit-level=high` (as first run) | **1** | 1 high (`ws` GHSA-37g9-w4hg-h9qr) + 2 moderate (`css-what`, `terser`) — a pipe previously masked the exit code |
+| `npm audit fix` then `npm audit --audit-level=high` | 0 | in-range bumps only: ws 8.22.0→8.23.2, terser 5.51.2→5.51.4, css-what 8.0.0→8.1.0; **found 0 vulnerabilities** (commit `66c23a7`) |
+| `npm test` (re-run after audit fix) | 0 | 153/153 suites, `dist/` rebuilt |
 | `git diff --check` | 0 | no whitespace errors |
 
 No failing suite was disabled, skipped or loosened. The one guarded regression catalogue needed an explicit, documented allow-list entry, and the entry is asserted — it does not weaken any other assertion.
