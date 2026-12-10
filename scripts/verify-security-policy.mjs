@@ -96,6 +96,7 @@ assert.deepEqual(config.rewrites.map((entry) => [entry.source, entry.destination
   ['/salon-os', '/salon-os/index.html'],
   ['/pricing', '/pricing/index.html'],
   ['/privacy', '/privacy/index.html'],
+  ['/quality-report', '/quality-report/index.html'],
   ['/salon-onboarding', '/salon-onboarding/index.html'],
   ['/salon-growth', '/salon-growth/index.html'],
   ['/growth-partner-rewards', '/growth-partner-rewards/index.html'],

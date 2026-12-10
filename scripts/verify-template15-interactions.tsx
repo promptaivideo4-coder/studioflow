@@ -25,6 +25,7 @@ import {
   MensStylistChat,
 } from "../src/components/keshkraft/KeshKraftInteractions";
 import { supabase } from "../src/lib/supabase";
+import { addDaysToDateKey, istToday } from "../src/lib/bookingDateSafety";
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 let value = "[]";
 const storage = {
@@ -197,6 +198,12 @@ assert.ok(!inquiry.includes("https://wa.me/"), "empty inquiry cannot send");
 // Delayed availability responses must not overwrite a newly selected day.
 const pending: ((result: any) => void)[] = [];
 const originalRpc = supabase.rpc;
+
+// Select a day that is always inside the server's today..today+90 window and
+// never falls back onto the default date the component starts with.
+const todayKey = istToday();
+const shiftedDate = addDaysToDateKey(todayKey, 2);
+const dateField = (root: any) => root.findByProps({ type: "date" });
 (supabase as any).rpc = () => new Promise((resolve) => pending.push(resolve));
 let tree: any;
 try {
@@ -228,11 +235,20 @@ try {
   await act(async () => {
     check().props.onClick();
   });
+  // A stale literal date used to disable the availability button once it fell
+  // inside the booking lead time, so the shift-then-resolve check below could
+  // never run. Derive the date from the same IST window the UI enforces.
   await act(async () => {
     tree.root
       .findByProps({ type: "date" })
-      .props.onChange({ target: { value: "2026-12-02" } });
+      .props.onChange({ target: { value: shiftedDate } });
   });
+  assert.equal(
+    dateField(tree.root).props.value,
+    shiftedDate,
+    "date change is accepted by the availability form",
+  );
+  assert.equal(check().props.disabled, false, "check action stays enabled");
   await act(async () => {
     pending.shift()!({ data: [], error: null });
   });

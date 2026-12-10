@@ -14,6 +14,7 @@ import {
   nexoraEcosystemCanonicalUrl,
   nexoraEcosystemSchema,
 } from '../src/lib/nexoraEcosystemSeo';
+import { NEXORA_FIX_REPORT_SEO, nexoraFixReportCanonicalUrl, nexoraFixReportSchema } from '../src/lib/nexoraFixReportSeo';
 import { getAppBuildId } from './buildId';
 
 const dist = join(process.cwd(), 'dist');
@@ -33,6 +34,7 @@ let renderedHomepage: string;
 let renderedLanding: string;
 let renderedPricing: string;
 let renderedPrivacy: string;
+let renderedFixReport: string;
 const renderedEcosystem: Record<string, string> = {};
 try {
   const homepage = await vite.ssrLoadModule('/src/components/PublicHomepage.tsx');
@@ -43,6 +45,8 @@ try {
   renderedPricing = renderToString(React.createElement(pricing.NexoraPricingLandingPage));
   const privacy = await vite.ssrLoadModule('/src/components/nexora-landing/NexoraPrivacyNoticePage.tsx');
   renderedPrivacy = renderToString(React.createElement(privacy.NexoraPrivacyNoticePage));
+  const fixReport = await vite.ssrLoadModule('/src/components/nexora-landing/NexoraFixReportPage.tsx');
+  renderedFixReport = renderToString(React.createElement(fixReport.NexoraFixReportPage));
   const ecosystem = await vite.ssrLoadModule('/src/components/nexora-landing/NexoraEcosystemPage.tsx');
   const partnerRewards = await vite.ssrLoadModule('/src/components/nexora-landing/NexoraPartnerRewardsPage.tsx');
   for (const path of NEXORA_ECOSYSTEM_ROUTES) {
@@ -189,6 +193,53 @@ ${stylesheet}
 await mkdir(join(dist, 'privacy'), { recursive: true });
 await writeFile(join(dist, 'privacy', 'index.html'), privacyHtml);
 
+// The public end-to-end fix report is a real prerendered document: it is
+// linked from the site and must be readable and indexable without executing
+// the workspace bundle.
+const fixReportCanonical = nexoraFixReportCanonicalUrl();
+if (!renderedFixReport.includes(NEXORA_FIX_REPORT_SEO.contentMarker)) {
+  throw new Error('Prerender produced the wrong document for /quality-report');
+}
+const fixReportHtml = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>${escapeHtml(NEXORA_FIX_REPORT_SEO.title)}</title>
+<meta name="description" content="${escapeHtml(NEXORA_FIX_REPORT_SEO.description)}" />
+<meta name="robots" content="index,follow" />
+<link rel="canonical" href="${escapeHtml(fixReportCanonical)}" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2" />
+<link rel="shortcut icon" href="/favicon.ico?v=2" />
+<link rel="apple-touch-icon" href="/customer-icon-192.png" />
+<meta name="theme-color" content="${escapeHtml(NEXORA_FIX_REPORT_SEO.themeColor)}" />
+<link rel="preload" href="/fonts/poppins/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/poppins/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="NEXORA SALONOS" />
+<meta property="og:title" content="${escapeHtml(NEXORA_FIX_REPORT_SEO.title)}" />
+<meta property="og:description" content="${escapeHtml(NEXORA_FIX_REPORT_SEO.description)}" />
+<meta property="og:url" content="${escapeHtml(fixReportCanonical)}" />
+<meta property="og:image" content="${escapeHtml(`${NEXORA_PUBLIC_ORIGIN}${NEXORA_FIX_REPORT_SEO.ogImagePath}`)}" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="${escapeHtml(NEXORA_FIX_REPORT_SEO.ogImageAlt)}" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="${escapeHtml(NEXORA_FIX_REPORT_SEO.title)}" />
+<meta name="twitter:description" content="${escapeHtml(NEXORA_FIX_REPORT_SEO.description)}" />
+<meta name="twitter:image" content="${escapeHtml(`${NEXORA_PUBLIC_ORIGIN}${NEXORA_FIX_REPORT_SEO.ogImagePath}`)}" />
+<script type="application/ld+json">${safeJson(nexoraFixReportSchema())}</script>
+${moduleScript}
+${stylesheet}
+</head>
+<body>
+<div id="root">${renderedFixReport}</div>
+</body>
+</html>`;
+await mkdir(join(dist, 'quality-report'), { recursive: true });
+await writeFile(join(dist, 'quality-report', 'index.html'), fixReportHtml);
+
 // The three NEXORA marketing routes (/salon-onboarding, /salon-growth and
 // /growth-partner-rewards) share one component but must not share a document:
 // served from the SPA shell they would all carry the homepage's title,
@@ -310,4 +361,4 @@ for (const meta of NEXORA_TEMPLATE_META) {
 
 const buildId = getAppBuildId();
 await writeFile(join(dist, 'app-version.json'), `${JSON.stringify({ version: buildId })}\n`);
-console.log(`Prerendered the public homepage, the SalonOS landing page, the pricing landing page, the privacy notice, ${NEXORA_ECOSYSTEM_ROUTES.length} NEXORA marketing route documents (${NEXORA_ECOSYSTEM_ROUTES.join(', ')}), ${NEXORA_TEMPLATE_META.length} template landing pages, and build ${buildId}.`);
+console.log(`Prerendered the public homepage, the SalonOS landing page, the pricing landing page, the privacy notice, ${NEXORA_ECOSYSTEM_ROUTES.length} NEXORA marketing route documents (${NEXORA_ECOSYSTEM_ROUTES.join(', ')}), ${NEXORA_TEMPLATE_META.length} template landing pages, the end-to-end fix report, and build ${buildId}.`);

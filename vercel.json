@@ -46,6 +46,10 @@
       "destination": "/privacy/index.html"
     },
     {
+      "source": "/quality-report",
+      "destination": "/quality-report/index.html"
+    },
+    {
       "source": "/salon-onboarding",
       "destination": "/salon-onboarding/index.html"
     },

@@ -4,6 +4,7 @@ import {bookingEmailHandler,emailStatusHandler} from "./server/bookingEmail";
 import express from "express";
 import { createServer } from "node:http";
 import path from "path";
+import { existsSync } from "node:fs";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 import {
@@ -573,8 +574,19 @@ Return strictly valid JSON in this format:
     });
   }
 
+  // `npm run build` always emits `dist/`, so the packaged server must serve
+  // those prerendered documents even when the host does not set NODE_ENV.
+  // Relying on NODE_ENV alone meant `npm start` booted the Vite dev middleware
+  // and answered every marketing route (privacy, pricing, salon-os and the
+  // fix report) with the SPA shell. The development preview suites set
+  // NODE_ENV=development explicitly, so that wins; `STUDIOFLOW_FORCE_DEV=1`
+  // keeps the live editing mode available without depending on NODE_ENV.
+  const productionBuild = existsSync(path.join(process.cwd(), "dist", "index.html"))
+    && process.env.STUDIOFLOW_FORCE_DEV !== "1"
+    && process.env.NODE_ENV !== "development";
+
   // Vite middleware for development
-  if (process.env.NODE_ENV !== "production") {
+  if (!productionBuild) {
     const disableHmr = process.env.DISABLE_HMR === "true";
     // Vite still injects its client (and opens a socket) with hmr: false.
     // Supply the small CSS runtime its development transforms need instead.
@@ -636,6 +648,10 @@ Return strictly valid JSON in this format:
     });
     app.get(/^\/privacy\/?$/, (_req, res) => {
       res.sendFile(path.join(distPath, "privacy", "index.html"));
+    });
+    // The public end-to-end fix report is its own prerendered document too.
+    app.get(/^\/quality-report\/?$/, (_req, res) => {
+      res.sendFile(path.join(distPath, "quality-report", "index.html"));
     });
     // The NEXORA marketing routes ship their own prerendered documents too, so
     // the production server never answers them with the homepage shell.

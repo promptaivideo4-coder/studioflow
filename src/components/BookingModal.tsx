@@ -9,6 +9,7 @@ import { paymentRequest, payBookingDeposit, reconcileBookingPayment } from '../l
 import { supabase } from '../lib/supabase';
 import { sendBookingConfirmationEmail, sendBookingReminderEmail } from '../lib/emailService';
 import { bookingEmailFeedback } from '../lib/emailFeedback';
+import { addDaysToDateKey, googleCalendarUrl, istToday } from '../lib/bookingDateSafety';
 import {getContrastTextColor} from '../themeAccents';
 import { ServiceTerms } from './ServiceMerchandising';
 import React, { useState, useEffect, useRef, useId } from 'react';
@@ -255,9 +256,12 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const coupon=useBookingCoupon(profile.subdomain,bookingServiceIds,profile.businessType==='mens_hair_studio'?'studioflow_mens_coupon_quote':isAuraCheckout?'studioflow_aura_coupon_quote':'studioflow_coupon_quote');
   const totalPrice=serverTotal??coupon.quote?.finalPrice??subtotal;
   // Step 2: Date & Time Slot
-  const todayStr = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-  const tomorrowStr=new Date(Date.parse(`${todayStr}T12:00:00Z`)+86400000).toISOString().slice(0,10);
-  const maxDateStr=new Date(Date.parse(`${todayStr}T12:00:00Z`)+90*86400000).toISOString().slice(0,10);
+  // The bookable window must match the server (today..today+90 in IST) or the
+  // UI offers a date the availability RPC silently rejects. It is derived once
+  // per render from the shared helper so the two can never drift apart.
+  const todayStr = istToday();
+  const tomorrowStr = addDaysToDateKey(todayStr, 1);
+  const maxDateStr = addDaysToDateKey(todayStr, 90);
   const [bookingDate, setBookingDate] = useState<string>(todayStr);
   const [bookingTime, setBookingTime] = useState<string>('');
   const [availableSlots,setAvailableSlots]=useState<any[]>([]);
@@ -571,6 +575,42 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       setIsSendingEmail(false);
     }
   };
+
+  /**
+   * "Add to calendar" for a confirmed appointment.
+   *
+   * The link is only built once the platform has verified the payment, and it
+   * quotes IST explicitly so a guest opening it in another timezone is still
+   * reminded at the salon's local hour. When the details cannot be expressed
+   * as a calendar event the button stays disabled instead of opening a broken
+   * link or silently doing nothing.
+   */
+  const calendarDurationMinutes = Math.max(
+    1,
+    Math.round(
+      bookingServiceIds.reduce((minutes, id) => {
+        const service = services.find((item) => item.id === id);
+        return minutes + (Number(service?.durationMinutes) || 0);
+      }, 0) || 30,
+    ),
+  );
+  const calendarLink = (() => {
+    if (currentStep !== 'confirmed' || serverStatus !== 'confirmed') return '';
+    try {
+      return googleCalendarUrl({
+        title: `${serviceName} · ${selectedBranch?.name || profile.businessName || 'NEXORA Salon'}`,
+        date: bookingDate,
+        time: bookingTime,
+        durationMinutes: calendarDurationMinutes,
+        details: `Booking reference: ${bookingRef}\nSpecialist: ${selectedStylist.name}\nAdvance paid: ₹${paidAmount.toLocaleString('en-IN')}\nBalance due at salon: ₹${(totalPrice - paidAmount).toLocaleString('en-IN')}`,
+        location: [selectedBranch?.address || profile.address, selectedBranch?.city || profile.city]
+          .filter(Boolean)
+          .join(', '),
+      });
+    } catch {
+      return '';
+    }
+  })();
 
   // Copy booking reference
   const handleCopyCode = (code: string) => {
@@ -1333,6 +1373,21 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 <span>Send Confirmation on WhatsApp</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </button>
+
+              {/* Save the appointment to the guest's calendar — confirmed only */}
+              {bookingTime ? (
+                <a
+                  href={calendarLink || undefined}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-disabled={calendarLink ? undefined : true}
+                  onClick={(event) => { if (!calendarLink) event.preventDefault(); }}
+                  className={`w-full py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border transition-colors ${calendarLink ? 'border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer' : 'border-slate-200 text-slate-400 cursor-not-allowed'}`}
+                >
+                  <CalendarCheck className="w-4 h-4" />
+                  <span>{calendarLink ? 'Add to Calendar (IST)' : 'Calendar available after payment verification'}</span>
+                </a>
+              ) : null}
 
               {/* Bottom Actions */}
               <div className="flex gap-2 w-full pt-1">
