@@ -38,7 +38,7 @@ import { ACCENT_PALETTES, AccentPaletteKey } from '../themeAccents';
 import { CATEGORY_TEMPLATES } from '../categoryTemplates';
 import { nexoraName } from './nexora/NexoraBrand';
 import { sortTemplatesByPriority, nexoraTemplateMeta } from '../lib/nexoraTemplateCatalogue';
-import { SALON_IMAGES } from '../assets/images';
+import { SALON_IMAGE_URLS } from '../assets/images/responsive';
 import { validateAndReadImageFile, compressAndResizeImage } from '../utils/imageUploadHelper';
 import { AILogoSuiteModal } from './AILogoSuiteModal';
 import { PINKY_NAILS_AI_PRESETS } from '../lib/pinkyNails';
@@ -100,10 +100,10 @@ interface SidePanelCustomizerProps {
 type CustomizerTab = 'theme' | 'branding' | 'services' | 'location' | 'social' | 'sections' | 'ai';
 
 const CURATED_HERO_PRESETS = [
-  { name: 'Pinky Nails Sanctuary', url: SALON_IMAGES.hero, tag: 'Nail & Lash Studio' },
-  { name: 'Glossy Chrome Gel Art', url: SALON_IMAGES.nailArt, tag: 'Nail Art' },
-  { name: 'Lifted Lash & Brow Result', url: SALON_IMAGES.lashBrow, tag: 'Lash & Brow' },
-  { name: 'Sterilized Tools & Polish Tray', url: SALON_IMAGES.toolsSetup, tag: 'Tools & Setup' },
+  { name: 'Pinky Nails Sanctuary', url: SALON_IMAGE_URLS.hero, tag: 'Nail & Lash Studio' },
+  { name: 'Glossy Chrome Gel Art', url: SALON_IMAGE_URLS.nailArt, tag: 'Nail Art' },
+  { name: 'Lifted Lash & Brow Result', url: SALON_IMAGE_URLS.lashBrow, tag: 'Lash & Brow' },
+  { name: 'Sterilized Tools & Polish Tray', url: SALON_IMAGE_URLS.toolsSetup, tag: 'Tools & Setup' },
   { name: 'Ziya Women’s Hair Studio', url: '/templates/luxury-editorial/hero-960.webp', tag: 'Women’s Haircut Studio' },
   { name: 'Gentlemen’s Grooming Barbershop', url: 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=1200&q=80', tag: 'Barber Lounge' }
 ];

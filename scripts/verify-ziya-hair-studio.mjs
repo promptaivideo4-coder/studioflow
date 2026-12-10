@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
+import { safeFixtureDate } from '../src/lib/bookingDateSafety.ts';
 
 const db = new PGlite();
 await db.exec(`
@@ -295,7 +296,11 @@ assert.equal(Number(quoteZiya15.finalPrice), 807.5);
 assert.equal(Number(quoteZiya15.advanceAmount), 201.88);
 
 // 5d. Confirm booking with ZIYA15 via studioflow_coupon_book
-const futureDate = '2026-11-18';
+// Bookable dates are computed, never hard-coded: the server window is
+// today..today+90, so a literal such as '2026-11-18' becomes a false failure
+// the day after it expires.
+const futureDate = safeFixtureDate(2);
+const enquiryDate = safeFixtureDate(5);
 const bookedZiya15Row = await asUser(customerA, 'authenticated', async () => {
   const res = await db.query(
     `select public.studioflow_coupon_book('ziya-hair-studio', $1::jsonb) as booking`,
@@ -467,8 +472,9 @@ const enqRes = await asUser(null, 'anon', async () => {
       p_email => 'ananya@example.com',
       p_service_name => 'Butterfly Haircut',
       p_message => 'My hair is waist-length wavy — looking for face-framing butterfly layers.',
-      p_preferred_date => '2026-11-20'::date
+      p_preferred_date => $1::date
     ) as enquiry`,
+    [enquiryDate],
   );
   return res.rows[0].enquiry;
 });

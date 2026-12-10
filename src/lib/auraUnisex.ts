@@ -1,5 +1,5 @@
 import type { SalonProfile, SalonService, Stylist } from '../types';
-import { SALON_IMAGES } from '../assets/images';
+import { SALON_IMAGE_URLS } from '../assets/images/responsive';
 import { CATEGORY_STANDARDIZED_DATA } from '../templateData';
 import type { AccentPaletteKey } from '../themeAccents';
 
@@ -101,7 +101,18 @@ export const AURA_UNISEX_IMAGES = {
 export type AuraServiceSlot = keyof typeof AURA_UNISEX_IMAGES.services;
 
 /** Owner-uploaded photography is never replaced by template artwork. */
-const TEMPLATE_SEED_IMAGES = new Set<string>(Object.values(SALON_IMAGES).map((value) => String(value)));
+/**
+ * Seeded template artwork that an owner upload may replace.
+ *
+ * Covers both the old bundled `.jpg` files and the optimised responsive WebP
+ * derivatives now used by the catalogue, so an owner-replaced photo is still
+ * recognised no matter which form the stored row started with.
+ */
+const TEMPLATE_SEED_IMAGES = new Set<string>([
+  ...Object.values(SALON_IMAGE_URLS).map((value) => String(value)),
+  ...['main_salon_hero_1788433653488', 'tools_and_setup_1788433708232', 'nail_art_result_1788433682829', 'lash_brow_result_1788433695335', 'salon_logo_1788433667891']
+    .flatMap((name) => [`/template-assets/${name}.jpg`, `${name}.jpg`]),
+]);
 
 const STOCK_UNSPLASH_STYLIST_IDS = new Set(['us-st-1', 'us-st-2', 'us-st-3']);
 

@@ -223,7 +223,7 @@ export function safePhotoUrl(raw?: string): string {
   return '';
 }
 
-const TEMPLATE_CATALOGUE_PHOTO = /images\.unsplash\.com|template-assets|SALON_IMAGES/i;
+const TEMPLATE_CATALOGUE_PHOTO = /images\.unsplash\.com|template-assets|SALON_IMAGES|salon_hero|tools_and_setup|nail_art|lash_brow/i;
 export function isTemplateCataloguePhoto(url: string): boolean {
   return TEMPLATE_CATALOGUE_PHOTO.test(url);
 }

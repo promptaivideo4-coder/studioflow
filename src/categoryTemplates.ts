@@ -26,7 +26,7 @@ import {
   nexoraTemplateMeta,
   type NexoraTemplateMeta,
 } from './lib/nexoraTemplateCatalogue';
-import { SALON_IMAGES } from './assets/images';
+import { SALON_IMAGE_URLS } from './assets/images/responsive';
 import {
   VOGUE_NOIR_BRAND_NAME,
   VOGUE_NOIR_DEFAULT_ABOUT,
@@ -490,7 +490,7 @@ export const CATEGORY_TEMPLATES: Record<string, CategoryTemplateConfig> = {
         price: 650,
         description: 'A hair wash, haircut and styling to suit your everyday look.',
         icon: 'content_cut',
-        imageUrl: SALON_IMAGES.hero,
+        imageUrl: SALON_IMAGE_URLS.hero,
         popular: true
       },
       {
@@ -501,7 +501,7 @@ export const CATEGORY_TEMPLATES: Record<string, CategoryTemplateConfig> = {
         price: 850,
         description: 'A gentle face cleanup with steam, scrub and a face mask.',
         icon: 'face',
-        imageUrl: SALON_IMAGES.toolsSetup,
+        imageUrl: SALON_IMAGE_URLS.toolsSetup,
         popular: true
       },
       {
@@ -512,7 +512,7 @@ export const CATEGORY_TEMPLATES: Record<string, CategoryTemplateConfig> = {
         price: 2800,
         description: 'Full hair colour with an ammonia-free formula. Ask our team for the right shade.',
         icon: 'brush',
-        imageUrl: SALON_IMAGES.hero
+        imageUrl: SALON_IMAGE_URLS.hero
       },
       {
         id: 'us-4',
@@ -522,7 +522,7 @@ export const CATEGORY_TEMPLATES: Record<string, CategoryTemplateConfig> = {
         price: 850,
         description: 'A foot soak, nail care and a warm paraffin treatment for soft, fresh feet.',
         icon: 'pan_tool',
-        imageUrl: SALON_IMAGES.nailArt
+        imageUrl: SALON_IMAGE_URLS.nailArt
       },
       {
         id: 'us-5',
@@ -532,7 +532,7 @@ export const CATEGORY_TEMPLATES: Record<string, CategoryTemplateConfig> = {
         price: 1650,
         description: 'A hair care treatment to help care for dry or damaged hair.',
         icon: 'auto_awesome',
-        imageUrl: SALON_IMAGES.toolsSetup
+        imageUrl: SALON_IMAGE_URLS.toolsSetup
       },
       {
         id: 'us-6',
@@ -542,7 +542,7 @@ export const CATEGORY_TEMPLATES: Record<string, CategoryTemplateConfig> = {
         price: 550,
         description: 'A hair wash, haircut and beard shaping to keep your look neat and fresh.',
         icon: 'content_cut',
-        imageUrl: SALON_IMAGES.hero,
+        imageUrl: SALON_IMAGE_URLS.hero,
         popular: true
       },
       {
@@ -553,7 +553,7 @@ export const CATEGORY_TEMPLATES: Record<string, CategoryTemplateConfig> = {
         price: 1200,
         description: 'A hair spa with massage and deep conditioning for dry or tired hair.',
         icon: 'spa',
-        imageUrl: SALON_IMAGES.toolsSetup
+        imageUrl: SALON_IMAGE_URLS.toolsSetup
       },
       {
         id: 'us-8',
@@ -563,7 +563,7 @@ export const CATEGORY_TEMPLATES: Record<string, CategoryTemplateConfig> = {
         price: 700,
         description: 'A short relaxing massage to ease head, neck and shoulder tension.',
         icon: 'self_improvement',
-        imageUrl: SALON_IMAGES.toolsSetup
+        imageUrl: SALON_IMAGE_URLS.toolsSetup
       },
       {
         id: 'us-9',
@@ -573,7 +573,7 @@ export const CATEGORY_TEMPLATES: Record<string, CategoryTemplateConfig> = {
         price: 650,
         description: 'A warm foot soak followed by a gentle pressure-point foot massage.',
         icon: 'spa',
-        imageUrl: SALON_IMAGES.nailArt
+        imageUrl: SALON_IMAGE_URLS.nailArt
       },
       {
         id: 'us-10',
@@ -583,7 +583,7 @@ export const CATEGORY_TEMPLATES: Record<string, CategoryTemplateConfig> = {
         price: 800,
         description: 'A hair wash, blow dry and styling for a smooth, finished look.',
         icon: 'brush',
-        imageUrl: SALON_IMAGES.hero
+        imageUrl: SALON_IMAGE_URLS.hero
       },
       {
         id: 'us-11',
@@ -593,7 +593,7 @@ export const CATEGORY_TEMPLATES: Record<string, CategoryTemplateConfig> = {
         price: 150,
         description: 'Eyebrow shaping and face threading done with care by our team.',
         icon: 'face',
-        imageUrl: SALON_IMAGES.toolsSetup
+        imageUrl: SALON_IMAGE_URLS.toolsSetup
       }
     ],
     stylists: [

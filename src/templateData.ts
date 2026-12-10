@@ -1,6 +1,6 @@
 import { MENS_DEFAULTS } from './lib/keshkraft';
 import { BusinessTypeId } from './types';
-import { SALON_IMAGES } from './assets/images';
+import { SALON_IMAGE_URLS } from './assets/images/responsive';
 
 export interface GalleryPhoto {
   id: string;

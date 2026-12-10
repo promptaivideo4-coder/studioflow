@@ -25,9 +25,18 @@ import {
   parseAcademySchedules,
   resolveVogueNoirConfig,
 } from '../src/lib/vogueNoir';
+import { istToday } from '../src/lib/bookingDateSafety';
 import type { SalonProfile } from '../src/types';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+
+/**
+ * The n-th batch label the academy would publish from today, formatted the way
+ * `upcomingAcademyBatchDates` formats it (DD/MM/YYYY).
+ */
+function academyBatchDate(index: number): string {
+  return upcomingAcademyBatchDates(new Date(), index + 1)[index];
+}
 (globalThis as any).window = {
   scrollY: 0,
   location: { href: 'https://voguenoir.example', origin: 'https://voguenoir.example' },
@@ -156,10 +165,25 @@ const changedHtml = renderToStaticMarkup(<CustomerSalonWebsite profile={profile0
 assert.ok(changedHtml.includes('₹12,345'), 'Package card reflects the actual linked booking service price');
 assert.ok(!changedHtml.includes('₹1,25,000'), 'Package card must not advertise a different amount from the booking service');
 
-// 4. Verify Academy auto batch dates, ON/OFF toggle, guest auth gate, authenticated RPC submit & BookingModal handoff
+// 4. Verify Academy auto batch dates, ON/OFF toggle, guest auth gate, authenticated RPC submit & BookingModal handoff.
+// The batch generator is anchored to an explicit reference instant, so these
+// assertions stay true on any calendar day.
 const batches = upcomingAcademyBatchDates(new Date('2026-10-29T10:00:00Z'), 4);
 assert.deepEqual(batches, ['01/11/2026', '15/11/2026', '01/12/2026', '15/12/2026']);
 assert.equal(upcomingAcademyBatchDates(new Date('2026-10-31T19:00:00Z'), 1)[0], '01/11/2026', 'Batch dates use the Indian calendar even across UTC midnight');
+// A generator anchored on "today" must never hand out a date in the past.
+const liveBatches = upcomingAcademyBatchDates(new Date(), 4);
+const istDay = (value: string) => {
+  const [dd, mm, yyyy] = value.split('/');
+  return `${yyyy}-${mm}-${dd}`;
+};
+liveBatches.forEach((batch, index) => {
+  assert.ok(
+    istDay(batch) >= istToday(),
+    `academy batch ${index + 1} (${batch}) must not be in the past`,
+  );
+  if (index > 0) assert.ok(istDay(batch) > istDay(liveBatches[index - 1]), 'batch dates stay strictly increasing');
+});
 const schedules = parseAcademySchedules('Jaipur | 01/11/2026, 15/11/2026\nOnline | 01/12/2026');
 assert.deepEqual(schedules.Jaipur, ['01/11/2026', '15/11/2026']);
 assert.deepEqual(schedules.Online, ['01/12/2026']);
@@ -222,7 +246,7 @@ try {
   await act(async () => {
     renderer.update(
       <CustomerSalonWebsite
-        profile={{ ...profile08, vogueNoir: { academyScheduleText: 'Jaipur | 01/12/2026, 15/12/2026' } }}
+        profile={{ ...profile08, vogueNoir: { academyScheduleText: `Jaipur | ${academyBatchDate(2)}, ${academyBatchDate(4)}` } }}
         services={template08.services}
         stylists={template08.stylists}
         customerSignedIn
@@ -244,7 +268,7 @@ try {
   assert.equal(capturedEnquiryArgs?.p_name, 'Rhea Kapoor');
   assert.equal(capturedEnquiryArgs?.p_phone, '9876543210');
   assert.equal(capturedEnquiryArgs?.p_city, 'Jaipur');
-  assert.equal(capturedEnquiryArgs?.p_batch, '01/12/2026');
+  assert.equal(capturedEnquiryArgs?.p_batch, academyBatchDate(2));
   assert.ok(nodeText(renderer.root).includes('Enquiry Received'), 'Confirmation message shown after RPC success');
 
   // Interactive lightbox & before/after slider + service booking handoff

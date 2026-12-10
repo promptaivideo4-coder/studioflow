@@ -4,6 +4,7 @@ import { NexoraTawkWidget } from './components/NexoraTawkWidget';
 import { NexoraSalonLandingPage } from './components/nexora-landing/NexoraSalonLandingPage';
 import { NexoraPricingLandingPage } from './components/nexora-landing/NexoraPricingLandingPage';
 import { NexoraPrivacyNoticePage } from './components/nexora-landing/NexoraPrivacyNoticePage';
+import { NexoraFixReportPage } from './components/nexora-landing/NexoraFixReportPage';
 import { NexoraEcosystemPage } from './components/nexora-landing/NexoraEcosystemPage';
 import { NexoraPartnerRewardsPage } from './components/nexora-landing/NexoraPartnerRewardsPage';
 import { NexoraDemoLeadsAdmin } from './components/nexora-landing/admin/NexoraDemoLeadsAdmin';
@@ -28,7 +29,7 @@ const APP_QUERY_KEYS = [
  * outside the owner application so the landing page can be indexed and
  * hydrated without booting the workspace bundle.
  */
-const PUBLIC_MARKETING_ROUTES = new Set(['/salon-os', '/pricing', '/privacy', '/salon-onboarding', '/salon-growth', '/growth-partner-rewards', '/partner-rewards']);
+const PUBLIC_MARKETING_ROUTES = new Set(['/salon-os', '/pricing', '/privacy', '/quality-report', '/salon-onboarding', '/salon-growth', '/growth-partner-rewards', '/partner-rewards']);
 
 export function requiresFullApplication(location: Pick<Location, 'pathname' | 'search' | 'hash' | 'hostname'>): boolean {
   if (resolveSiteSlug(location)) return true;
@@ -83,6 +84,7 @@ export function AppRouter() {
   if (publicPath === '/salon-os') return withNexoraPublicSupport(<NexoraSalonLandingPage />);
   if (publicPath === '/pricing') return withNexoraPublicSupport(<NexoraPricingLandingPage />);
   if (publicPath === '/privacy') return withNexoraPublicSupport(<NexoraPrivacyNoticePage />);
+  if (publicPath === '/quality-report') return withNexoraPublicSupport(<NexoraFixReportPage />);
   if (publicPath === '/partner-rewards') return withNexoraPublicSupport(<NexoraPartnerRewardsPage />);
   if (publicPath === '/salon-onboarding' || publicPath === '/salon-growth' || publicPath === '/growth-partner-rewards') {
     return withNexoraPublicSupport(<NexoraEcosystemPage path={publicPath} />);
